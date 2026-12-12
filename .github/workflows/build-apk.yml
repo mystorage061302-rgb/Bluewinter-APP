@@ -1,0 +1,45 @@
+name: Build Bluewinter APP APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip Bluewinter APP Project
+        run: |
+          mkdir -p project
+          unzip -oq Bluewinter_APP_Android_Project.zip -d project
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: project
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload Bluewinter APP APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bluewinter-APP-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          
